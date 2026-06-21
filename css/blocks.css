@@ -1,0 +1,257 @@
+/* ==========================================================================
+   COLLAPSIBLE BLOCKS — thinking & tool-call cards
+   ========================================================================== */
+
+.xblock {
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-2);
+  overflow: hidden;
+}
+
+.xblock-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 13px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.xblock-icon {
+  width: 26px; height: 26px;
+  border-radius: 7px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12.5px;
+  flex-shrink: 0;
+}
+.xblock-icon img { width: 16px; height: 16px; border-radius: 3px; }
+.xblock-title-wrap { min-width: 0; flex: 1; }
+.xblock-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.xblock-subtitle {
+  font-size: 11.5px;
+  color: var(--text-tertiary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.xblock-chev {
+  font-size: 11px;
+  color: var(--text-tertiary);
+  transition: transform var(--dur-base) var(--ease-out);
+  flex-shrink: 0;
+  width: 16px;
+  text-align: center;
+}
+.xblock.is-open > .xblock-head .xblock-chev { transform: rotate(180deg); }
+
+.xblock-body {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height var(--dur-slow) var(--ease-in-out);
+}
+.xblock.is-open > .xblock-body { max-height: var(--measured-h, 4000px); }
+.xblock-body-inner {
+  padding: 0 14px 14px;
+  border-top: 1px solid var(--border-color);
+  padding-top: 12px;
+}
+
+/* Thinking variant */
+.xblock.kind-thinking .xblock-icon { background: var(--hue-thinking-bg); color: var(--hue-thinking); }
+.xblock.kind-thinking .xblock-body-inner {
+  font-size: 13.5px;
+  color: var(--text-secondary);
+  line-height: 1.65;
+  white-space: pre-wrap;
+}
+.xblock.kind-thinking .xblock-body-inner .prose { color: var(--text-secondary); font-size: 13.5px; }
+
+/* Tool-call variant */
+.xblock.kind-tool .xblock-icon { background: var(--bg-surface-3); color: var(--text-secondary); }
+.xblock.kind-tool.status-success .xblock-icon { background: var(--hue-success-bg); color: var(--hue-success); }
+.xblock.kind-tool.status-error .xblock-icon { background: var(--hue-error-bg); color: var(--hue-error); }
+.xblock.kind-tool.status-pending .xblock-icon { background: var(--hue-warning-bg); color: var(--hue-warning); }
+
+.tool-section { margin-top: 12px; }
+.tool-section:first-child { margin-top: 0; }
+.tool-section-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-tertiary);
+  margin-bottom: 6px;
+}
+
+.kv-table { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; }
+.kv-row { display: flex; gap: 8px; }
+.kv-row .k { color: var(--text-tertiary); flex-shrink: 0; min-width: 84px; font-family: var(--font-mono); font-size: 11.5px; }
+.kv-row .v { color: var(--text-primary); word-break: break-all; }
+
+.raw-json {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-secondary);
+  background: var(--code-bg);
+  border: 1px solid var(--code-border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  overflow-x: auto;
+  white-space: pre;
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.raw-toggle {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-tertiary);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 10px;
+}
+.raw-toggle:hover { color: var(--accent-text); }
+.raw-toggle i { font-size: 9px; transition: transform var(--dur-fast); }
+.raw-toggle.is-open i { transform: rotate(90deg); }
+
+.tool-error-text {
+  color: var(--hue-error);
+  font-size: 13px;
+  background: var(--hue-error-bg);
+  border-radius: var(--radius-sm);
+  padding: 8px 11px;
+}
+
+.search-result-card {
+  display: flex;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-color);
+  margin-bottom: 6px;
+  transition: border-color var(--dur-fast);
+}
+.search-result-card:hover { border-color: var(--border-strong); }
+.search-result-card:last-child { margin-bottom: 0; }
+.search-result-card .favicon { width: 16px; height: 16px; border-radius: 3px; margin-top: 2px; flex-shrink: 0; }
+.search-result-card .srctext { min-width: 0; }
+.search-result-card .title { font-size: 12.5px; font-weight: 600; color: var(--accent-text); display: block; margin-bottom: 1px; }
+.search-result-card .domain { font-size: 10.5px; color: var(--text-tertiary); }
+.search-result-card .snippet { font-size: 11.5px; color: var(--text-secondary); margin-top: 3px; line-height: 1.45; }
+
+.rich-link-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface);
+}
+.rich-link-card img { width: 18px; height: 18px; border-radius: 4px; flex-shrink: 0; }
+.rich-link-card .title { font-size: 12.5px; font-weight: 600; color: var(--text-primary); }
+.rich-link-card .url { font-size: 11px; color: var(--text-tertiary); }
+
+/* Ask-user-input replay (inert buttons, historical) */
+.ask-question { font-size: 13px; font-weight: 600; color: var(--text-primary); margin-bottom: 9px; }
+.ask-question:not(:first-child) { margin-top: 16px; }
+.ask-options { display: flex; flex-wrap: wrap; gap: 7px; }
+.ask-option {
+  font-size: 12.5px;
+  padding: 7px 13px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  color: var(--text-secondary);
+  cursor: default;
+}
+.ask-option.was-picked {
+  border-color: var(--accent-primary);
+  color: var(--accent-text);
+  background: var(--accent-light);
+  font-weight: 600;
+}
+.ask-replay-note {
+  font-size: 11px;
+  color: var(--text-tertiary);
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ------------------------------ FILE CHIPS ------------------------------ */
+.files-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.file-chip {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface-2);
+  cursor: pointer;
+  max-width: 260px;
+  transition: border-color var(--dur-fast);
+}
+.file-chip:hover { border-color: var(--border-strong); }
+.file-chip .file-icon {
+  width: 30px; height: 30px;
+  border-radius: 7px;
+  background: var(--bg-surface-3);
+  color: var(--accent-text);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+.file-chip .file-meta { min-width: 0; }
+.file-chip .file-name { font-size: 12.5px; font-weight: 600; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.file-chip .file-sub { font-size: 11px; color: var(--text-tertiary); }
+.file-chip .file-caret { margin-left: auto; color: var(--text-tertiary); font-size: 10px; flex-shrink: 0; }
+
+.file-preview {
+  margin-top: 8px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+  overflow: hidden;
+  width: 100%;
+}
+.file-preview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background: var(--bg-surface-2);
+  border-bottom: 1px solid var(--border-color);
+}
+.file-preview pre {
+  margin: 0;
+  max-height: 360px;
+  overflow: auto;
+  padding: 14px 16px;
+  background: var(--code-bg);
+}
+.file-preview pre code.hljs { font-family: var(--font-mono); font-size: 12.5px; line-height: 1.6; background: transparent; }
+
+/* ------------------------------ SKELETON ------------------------------ */
+.skeleton-line {
+  height: 12px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--skeleton-base) 25%, var(--skeleton-shine) 37%, var(--skeleton-base) 63%);
+  background-size: 400% 100%;
+  animation: shimmer 1.4s ease infinite;
+}
+@keyframes shimmer { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }

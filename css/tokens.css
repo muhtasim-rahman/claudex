@@ -1,0 +1,200 @@
+/* ==========================================================================
+   CLAUDEX — Design tokens
+   Dark theme is the default brand expression; light theme is a full,
+   equally-considered alternative (not an inverted afterthought).
+   ========================================================================== */
+
+:root {
+  /* ---- Brand accent (shared across themes, dark variant) ---- */
+  --accent-primary: #3B82F6;
+  --accent-hover:   #2563EB;
+  --accent-light:   rgba(59, 130, 246, 0.16);
+  --accent-text:    #93C5FD;
+
+  /* ---- Semantic accents (used for tool/thinking/status cues) ---- */
+  --hue-thinking:   #A855F7; /* purple   — model reasoning   */
+  --hue-thinking-bg: rgba(168, 85, 247, 0.12);
+  --hue-success:    #10B981; /* emerald  — completed tool    */
+  --hue-success-bg: rgba(16, 185, 129, 0.12);
+  --hue-error:      #F43F5E; /* rose     — failed tool       */
+  --hue-error-bg:   rgba(244, 63, 94, 0.12);
+  --hue-warning:    #F59E0B; /* amber    — note / caution    */
+  --hue-warning-bg: rgba(245, 158, 11, 0.12);
+  --hue-info:       #06B6D4; /* cyan     — informational     */
+  --hue-info-bg:    rgba(6, 182, 212, 0.12);
+
+  /* ---- Geometry ---- */
+  --radius-sm:  8px;
+  --radius-md:  12px;
+  --radius-lg:  18px;
+  --radius-xl:  24px;
+  --radius-pill: 999px;
+
+  --sidebar-w: 320px;
+  --topbar-h: 64px;
+  --composer-gap: 28px;
+
+  /* ---- Motion ---- */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast: 120ms;
+  --dur-base: 220ms;
+  --dur-slow: 420ms;
+
+  /* ---- Type ---- */
+  --font-display: 'Sora', 'Inter', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', 'SFMono-Regular', Consolas, monospace;
+
+  /* ---- Elevation ---- */
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.20);
+  --shadow-md: 0 4px 16px -4px rgba(0,0,0,0.32), 0 2px 6px -2px rgba(0,0,0,0.24);
+  --shadow-lg: 0 16px 40px -12px rgba(0,0,0,0.45);
+  --shadow-glow: 0 0 0 1px var(--accent-light), 0 8px 24px -8px rgba(59,130,246,0.35);
+}
+
+/* ====================== DARK THEME (default) ====================== */
+:root,
+[data-theme="dark"] {
+  --bg-page:      #020617;
+  --bg-surface:   #0F172A;
+  --bg-surface-2: #1A2438;
+  --bg-surface-3: #283449;
+  --bg-overlay:   rgba(2, 6, 23, 0.72);
+
+  --text-primary:   #F1F5F9;
+  --text-secondary: #97A3B8;
+  --text-tertiary:  #5C6B85;
+
+  --border-color:  rgba(148, 163, 184, 0.12);
+  --border-strong: rgba(148, 163, 184, 0.22);
+
+  --bubble-human-bg: #1A2438;
+  --bubble-human-border: rgba(148, 163, 184, 0.14);
+
+  --scrollbar-thumb: rgba(148, 163, 184, 0.22);
+  --scrollbar-thumb-hover: rgba(148, 163, 184, 0.36);
+
+  --code-bg: #0A0F1D;
+  --code-border: rgba(148, 163, 184, 0.14);
+
+  --skeleton-base: #1A2438;
+  --skeleton-shine: rgba(148, 163, 184, 0.10);
+
+  color-scheme: dark;
+}
+
+/* ====================== LIGHT THEME ====================== */
+[data-theme="light"] {
+  --bg-page:      #F4F6FA;
+  --bg-surface:   #FFFFFF;
+  --bg-surface-2: #F1F5F9;
+  --bg-surface-3: #E5EAF2;
+  --bg-overlay:   rgba(15, 23, 42, 0.45);
+
+  --text-primary:   #0F172A;
+  --text-secondary: #51607A;
+  --text-tertiary:  #8896AC;
+
+  --border-color:  rgba(15, 23, 42, 0.08);
+  --border-strong: rgba(15, 23, 42, 0.14);
+
+  --bubble-human-bg: #EAF0FE;
+  --bubble-human-border: rgba(37, 99, 235, 0.12);
+
+  --scrollbar-thumb: rgba(15, 23, 42, 0.16);
+  --scrollbar-thumb-hover: rgba(15, 23, 42, 0.28);
+
+  --code-bg: #0F172A;
+  --code-border: rgba(15, 23, 42, 0.1);
+
+  --skeleton-base: #E9EDF4;
+  --skeleton-shine: rgba(15, 23, 42, 0.06);
+
+  --accent-primary: #2563EB;
+  --accent-hover:   #1D4ED8;
+  --accent-light:   rgba(37, 99, 235, 0.10);
+  --accent-text:    #1D4ED8;
+
+  color-scheme: light;
+}
+
+/* ====================== RESET ====================== */
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg-page);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow: hidden;
+}
+
+h1, h2, h3, h4, h5, h6 { margin: 0; font-family: var(--font-display); font-weight: 600; }
+p { margin: 0; }
+ul, ol { margin: 0; padding: 0; }
+a { color: var(--accent-text); text-decoration: none; }
+button { font-family: inherit; }
+img, svg { display: block; max-width: 100%; }
+
+button, input, textarea {
+  background: none;
+  border: none;
+  color: inherit;
+  font: inherit;
+}
+
+input:focus, textarea:focus { outline: none; }
+
+/* Visible keyboard focus everywhere interactive */
+:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+::selection {
+  background: var(--accent-light);
+}
+
+/* Scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+}
+*::-webkit-scrollbar { width: 9px; height: 9px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: var(--radius-pill);
+  border: 2px solid transparent;
+}
+*::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-thumb-hover); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0,0,0,0);
+  white-space: nowrap;
+}
+
+.u-mono { font-family: var(--font-mono); }

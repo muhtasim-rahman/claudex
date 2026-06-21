@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Claudex — Claude Conversation Viewer</title>
+<meta name="description" content="Drop a Claude.ai data export and replay every conversation in a clean, searchable, Claude-like chat interface — entirely in your browser.">
+<meta name="theme-color" content="#020617">
+
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="alternate icon" href="assets/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/thread.css">
+<link rel="stylesheet" href="css/blocks.css">
+<link rel="stylesheet" href="css/empty-states.css">
+<link rel="stylesheet" href="css/modals.css">
+<link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body data-theme="dark">
+
+<input type="file" id="fileInput" accept=".json,.zip,application/json,application/zip" multiple class="sr-only" aria-hidden="true">
+
+<div class="app">
+
+  <!-- ============================== TOP BAR ============================== -->
+  <header class="topbar">
+    <button class="menu-toggle" id="menuToggle" aria-label="Toggle conversation list">
+      <i class="fa-solid fa-bars"></i>
+    </button>
+
+    <a class="brand" id="brandHome" title="Claudex">
+      <img src="assets/favicon.svg" class="brand-mark" alt="">
+      <span class="brand-word">Claude<span class="x-accent">x</span></span>
+    </a>
+
+    <div class="topbar-divider"></div>
+
+    <div class="topbar-spacer">
+      <div class="topbar-search">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="globalSearch" placeholder="Search your conversations…" autocomplete="off">
+        <span class="kbd-hint">/</span>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <button class="icon-btn" id="dashboardToggle" aria-label="Insights dashboard" title="Insights">
+        <i class="fa-solid fa-chart-simple"></i>
+      </button>
+      <button class="icon-btn theme-toggle" id="themeToggle" aria-label="Toggle theme" title="Toggle theme">
+        <i class="fa-solid fa-sun"></i>
+        <i class="fa-solid fa-moon"></i>
+      </button>
+      <button class="icon-btn" id="shortcutsBtn" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">
+        <i class="fa-solid fa-keyboard"></i>
+      </button>
+      <button class="btn btn-primary btn-sm" id="addFilesBtn">
+        <i class="fa-solid fa-upload"></i><span>Import</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ============================== SIDEBAR ============================== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-section">
+      <button class="drop-mini" id="dropMini">
+        <i class="fa-solid fa-cloud-arrow-up"></i>
+        <span>Drop export, or click to choose</span>
+      </button>
+    </div>
+
+    <div class="sidebar-toolbar">
+      <span class="count-pill" id="convCountPill">0 chats</span>
+      <span class="spacer"></span>
+      <div class="select-mini">
+        <select id="sortSelect" aria-label="Sort conversations">
+          <option value="updated_desc">Recent</option>
+          <option value="created_desc">Newest first</option>
+          <option value="created_asc">Oldest first</option>
+          <option value="messages_desc">Most messages</option>
+          <option value="alpha">A–Z</option>
+        </select>
+      </div>
+    </div>
+
+    <nav class="conv-list" id="convList" aria-label="Conversations"></nav>
+
+    <div class="sidebar-foot">
+      <span class="storage-note"><i class="fa-solid fa-lock"></i>Stays on this device. Nothing is uploaded.</span>
+      <button class="icon-btn" id="clearDataBtn" title="Clear all loaded data" aria-label="Clear all data">
+        <i class="fa-solid fa-trash-can"></i>
+      </button>
+    </div>
+  </aside>
+
+  <div class="mobile-backdrop" id="mobileBackdrop"></div>
+
+  <!-- ============================== MAIN ============================== -->
+  <main class="main" id="main">
+
+    <!-- Empty state (no data loaded at all) -->
+    <section class="empty-state" id="emptyState">
+      <div class="hero-illustration">
+        <div class="hero-bubble hb-1"><div class="ghost-line"></div><div class="ghost-line"></div></div>
+        <div class="hero-bubble hb-2"><div class="ghost-line"></div><div class="ghost-line"></div></div>
+        <div class="hero-bubble hb-3 is-floating"><i class="fa-solid fa-arrow-up"></i></div>
+      </div>
+      <h2>Drop in your Claude export</h2>
+      <p>Drag a <code class="u-mono">conversations.json</code> file (or the full export <code class="u-mono">.zip</code>) anywhere on this page. Everything renders instantly, right here in your browser.</p>
+      <div class="empty-actions">
+        <button class="btn btn-primary" id="emptyImportBtn"><i class="fa-solid fa-upload"></i><span>Choose a file</span></button>
+        <button class="btn btn-outline" id="emptyHowBtn"><i class="fa-solid fa-circle-info"></i><span>Where do I get this?</span></button>
+      </div>
+      <div class="empty-foot-hint">
+        <span><i class="fa-solid fa-check"></i>100% local</span>
+        <span><i class="fa-solid fa-check"></i>No sign-up</span>
+        <span><i class="fa-solid fa-check"></i>Works offline after load</span>
+      </div>
+    </section>
+
+    <!-- Conversation view -->
+    <div class="conv-view" id="convView" style="display:none; flex-direction:column; height:100%;">
+      <div class="conv-header">
+        <div class="conv-header-text">
+          <h1 id="convTitle">Untitled</h1>
+          <div class="conv-header-meta" id="convMeta"></div>
+        </div>
+        <div class="conv-header-actions">
+          <button class="icon-btn" id="findInConvBtn" title="Find in conversation (Ctrl+F)" aria-label="Find in conversation">
+            <i class="fa-solid fa-magnifying-glass"></i>
+          </button>
+          <div class="menu-anchor">
+            <button class="icon-btn" id="convMenuBtn" title="More" aria-label="More options">
+              <i class="fa-solid fa-ellipsis"></i>
+            </button>
+            <div class="menu-pop" id="convMenuPop">
+              <button id="menuExportMd"><i class="fa-solid fa-file-lines"></i>Export as Markdown</button>
+              <button id="menuExportTxt"><i class="fa-solid fa-file-alt"></i>Export as plain text</button>
+              <button id="menuPrint"><i class="fa-solid fa-print"></i>Print conversation</button>
+              <div class="menu-divider"></div>
+              <button id="menuCopyJson"><i class="fa-solid fa-code"></i>Copy raw JSON</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="in-conv-search" id="inConvSearch">
+        <i class="fa-solid fa-magnifying-glass" style="font-size:12px;color:var(--text-tertiary)"></i>
+        <input type="text" id="inConvSearchInput" placeholder="Find in this conversation…" autocomplete="off">
+        <span class="match-status" id="inConvMatchStatus"></span>
+        <button class="icon-btn" id="findPrevBtn" aria-label="Previous match"><i class="fa-solid fa-chevron-up"></i></button>
+        <button class="icon-btn" id="findNextBtn" aria-label="Next match"><i class="fa-solid fa-chevron-down"></i></button>
+        <button class="icon-btn" id="findCloseBtn" aria-label="Close find"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="thread-scroll" id="threadScroll">
+        <div class="thread-inner" id="threadInner"></div>
+      </div>
+    </div>
+
+    <!-- No conversation selected, but data exists -->
+    <div class="empty-conv-state" id="noConvState" style="display:none;">
+      <i class="fa-solid fa-comments"></i>
+      <span>Pick a conversation from the list to start reading.</span>
+    </div>
+
+    <!-- Dashboard view -->
+    <div class="dash-scroll" id="dashView" style="display:none;">
+      <div class="dash-inner" id="dashInner"></div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Global full-window dropzone overlay -->
+<div class="global-dropzone" id="globalDropzone">
+  <div class="global-dropzone-inner">
+    <i class="fa-solid fa-file-import"></i>
+    <h3>Drop to import</h3>
+    <p>.json or .zip Claude export</p>
+  </div>
+</div>
+
+<!-- Loading overlay -->
+<div class="load-overlay" id="loadOverlay">
+  <div class="load-card">
+    <div class="spinner"></div>
+    <span class="load-label" id="loadLabel">Reading your export…</span>
+  </div>
+</div>
+
+<!-- Toasts -->
+<div class="toast-stack" id="toastStack"></div>
+
+<!-- Shortcuts modal -->
+<div class="modal-backdrop" id="shortcutsModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts">
+    <div class="modal-head">
+      <h3><i class="fa-solid fa-keyboard"></i>Keyboard shortcuts</h3>
+      <button class="icon-btn" data-close-modal><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="shortcut-row"><span class="label">Search conversations</span><div class="keys"><kbd>/</kbd></div></div>
+      <div class="shortcut-row"><span class="label">Find in conversation</span><div class="keys"><kbd>Ctrl</kbd><kbd>F</kbd></div></div>
+      <div class="shortcut-row"><span class="label">Next / previous chat</span><div class="keys"><kbd>↓</kbd><kbd>↑</kbd></div></div>
+      <div class="shortcut-row"><span class="label">Toggle theme</span><div class="keys"><kbd>T</kbd></div></div>
+      <div class="shortcut-row"><span class="label">Toggle dashboard</span><div class="keys"><kbd>D</kbd></div></div>
+      <div class="shortcut-row"><span class="label">Close / deselect</span><div class="keys"><kbd>Esc</kbd></div></div>
+      <div class="shortcut-row"><span class="label">Show this dialog</span><div class="keys"><kbd>?</kbd></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- Export modal -->
+<div class="modal-backdrop" id="exportModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="Export options">
+    <div class="modal-head">
+      <h3><i class="fa-solid fa-download"></i>Export everything</h3>
+      <button class="icon-btn" data-close-modal><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="export-option" id="exportAllMd">
+        <div class="ex-icon"><i class="fa-solid fa-file-lines"></i></div>
+        <div class="ex-text">
+          <div class="ex-title">All conversations — Markdown</div>
+          <div class="ex-sub">One .md file, ready for notes apps or GitHub</div>
+        </div>
+      </div>
+      <div class="export-option" id="exportAllJson">
+        <div class="ex-icon"><i class="fa-solid fa-code"></i></div>
+        <div class="ex-text">
+          <div class="ex-title">Loaded dataset — JSON</div>
+          <div class="ex-sub">The merged, de-duplicated conversations array</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm modal (generic) -->
+<div class="modal-backdrop" id="confirmModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="Confirm">
+    <div class="modal-head">
+      <h3 id="confirmTitle"><i class="fa-solid fa-triangle-exclamation"></i>Are you sure?</h3>
+      <button class="icon-btn" data-close-modal><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body"><p class="confirm-text" id="confirmText"></p></div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" data-close-modal>Cancel</button>
+      <button class="btn btn-primary" id="confirmActionBtn" style="background:var(--hue-error)">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- How-to modal -->
+<div class="modal-backdrop" id="howtoModal">
+  <div class="modal modal-wide" role="dialog" aria-modal="true" aria-label="How to get your export">
+    <div class="modal-head">
+      <h3><i class="fa-solid fa-circle-info"></i>Where do I get this file?</h3>
+      <button class="icon-btn" data-close-modal><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="kv-table" style="font-size:13.5px; line-height:1.7; gap:12px;">
+        <div>1. On <strong>claude.ai</strong>, go to <strong>Settings → Data &amp; Privacy → Export data</strong>.</div>
+        <div>2. Confirm the request — Anthropic emails you a download link (usually within minutes).</div>
+        <div>3. Download the <code class="u-mono">.zip</code> from that email.</div>
+        <div>4. Drop that <code class="u-mono">.zip</code> straight onto Claudex — or unzip it first and drop just <code class="u-mono">conversations.json</code>. Either works.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/4.3.0/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="js/script.js"></script>
+</body>
+</html>
