@@ -1,130 +1,130 @@
 /* ==========================================================================
    CLAUDEX — Design tokens
-   Dark theme is the default brand expression; light theme is a full,
-   equally-considered alternative (not an inverted afterthought).
+   A warm, paper-like palette (not another navy-blue SaaS dashboard) —
+   muted clay accent, soft neutral surfaces, in both a dark "ink" mode
+   and a light "paper" mode.
    ========================================================================== */
 
 :root {
-  /* ---- Brand accent (shared across themes, dark variant) ---- */
-  --accent-primary: #3B82F6;
-  --accent-hover:   #2563EB;
-  --accent-light:   rgba(59, 130, 246, 0.16);
-  --accent-text:    #93C5FD;
+  /* ---- Brand accent — muted clay/terracotta, not blue ---- */
+  --accent-primary: #C2683F;
+  --accent-hover:   #AD5934;
+  --accent-light:   rgba(194, 104, 63, 0.16);
+  --accent-text:    #E0905F;
 
-  /* ---- Semantic accents (used for tool/thinking/status cues) ---- */
-  --hue-thinking:   #A855F7; /* purple   — model reasoning   */
-  --hue-thinking-bg: rgba(168, 85, 247, 0.12);
-  --hue-success:    #10B981; /* emerald  — completed tool    */
-  --hue-success-bg: rgba(16, 185, 129, 0.12);
-  --hue-error:      #F43F5E; /* rose     — failed tool       */
-  --hue-error-bg:   rgba(244, 63, 94, 0.12);
-  --hue-warning:    #F59E0B; /* amber    — note / caution    */
-  --hue-warning-bg: rgba(245, 158, 11, 0.12);
-  --hue-info:       #06B6D4; /* cyan     — informational     */
-  --hue-info-bg:    rgba(6, 182, 212, 0.12);
+  /* ---- Semantic accents — muted earth tones, not saturated tech colors ---- */
+  --hue-thinking:    #8C7AA8;
+  --hue-thinking-bg: rgba(140, 122, 168, 0.14);
+  --hue-success:     #748C5C;
+  --hue-success-bg:  rgba(116, 140, 92, 0.14);
+  --hue-error:       #BD5B4C;
+  --hue-error-bg:    rgba(189, 91, 76, 0.14);
+  --hue-warning:     #BD8B3F;
+  --hue-warning-bg:  rgba(189, 139, 63, 0.14);
+  --hue-info:        #5C8C8C;
+  --hue-info-bg:     rgba(92, 140, 140, 0.14);
 
-  /* ---- Geometry ---- */
-  --radius-sm:  8px;
-  --radius-md:  12px;
-  --radius-lg:  18px;
-  --radius-xl:  24px;
+  /* ---- Geometry — kept tight; this is a minimal tool, not a poster ---- */
+  --radius-sm:  6px;
+  --radius-md:  9px;
+  --radius-lg:  13px;
+  --radius-xl:  18px;
   --radius-pill: 999px;
 
-  --sidebar-w: 320px;
-  --topbar-h: 64px;
-  --composer-gap: 28px;
+  --sidebar-w: 296px;
+  --topbar-h: 56px;
+  --composer-gap: 22px;
 
   /* ---- Motion ---- */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --dur-fast: 120ms;
-  --dur-base: 220ms;
-  --dur-slow: 420ms;
+  --dur-fast: 110ms;
+  --dur-base: 190ms;
+  --dur-slow: 320ms;
+  --motion-scale: 1; /* settings → "reduce motion" sets this to 0 */
 
   /* ---- Type ---- */
   --font-display: 'Sora', 'Inter', system-ui, sans-serif;
   --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', 'SFMono-Regular', Consolas, monospace;
+  --chat-font-scale: 1; /* settings → font size */
 
-  /* ---- Elevation ---- */
-  --shadow-sm: 0 1px 2px rgba(0,0,0,0.20);
-  --shadow-md: 0 4px 16px -4px rgba(0,0,0,0.32), 0 2px 6px -2px rgba(0,0,0,0.24);
-  --shadow-lg: 0 16px 40px -12px rgba(0,0,0,0.45);
-  --shadow-glow: 0 0 0 1px var(--accent-light), 0 8px 24px -8px rgba(59,130,246,0.35);
+  /* ---- Elevation — flat by default; shadows only where they earn it ---- */
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.16);
+  --shadow-md: 0 3px 10px -2px rgba(0,0,0,0.22);
+  --shadow-lg: 0 12px 28px -10px rgba(0,0,0,0.32);
 }
 
-/* ====================== DARK THEME (default) ====================== */
+/* ====================== DARK THEME ("ink") — default ====================== */
 :root,
 [data-theme="dark"] {
-  --bg-page:      #020617;
-  --bg-surface:   #0F172A;
-  --bg-surface-2: #1A2438;
-  --bg-surface-3: #283449;
-  --bg-overlay:   rgba(2, 6, 23, 0.72);
+  --bg-page:      #1C1B1A;
+  --bg-surface:   #242322;
+  --bg-surface-2: #2D2B29;
+  --bg-surface-3: #393633;
+  --bg-overlay:   rgba(15, 14, 13, 0.66);
 
-  --text-primary:   #F1F5F9;
-  --text-secondary: #97A3B8;
-  --text-tertiary:  #5C6B85;
+  --text-primary:   #ECE8E1;
+  --text-secondary: #A8A29A;
+  --text-tertiary:  #79746C;
 
-  --border-color:  rgba(148, 163, 184, 0.12);
-  --border-strong: rgba(148, 163, 184, 0.22);
+  --border-color:  rgba(214, 204, 188, 0.10);
+  --border-strong: rgba(214, 204, 188, 0.20);
 
-  --bubble-human-bg: #1A2438;
-  --bubble-human-border: rgba(148, 163, 184, 0.14);
+  --bubble-human-bg: #2D2B29;
+  --bubble-human-border: rgba(214, 204, 188, 0.12);
 
-  --scrollbar-thumb: rgba(148, 163, 184, 0.22);
-  --scrollbar-thumb-hover: rgba(148, 163, 184, 0.36);
+  --scrollbar-thumb: rgba(214, 204, 188, 0.18);
+  --scrollbar-thumb-hover: rgba(214, 204, 188, 0.30);
 
-  --code-bg: #0A0F1D;
-  --code-border: rgba(148, 163, 184, 0.14);
+  --code-bg: #181716;
+  --code-border: rgba(214, 204, 188, 0.12);
 
-  --skeleton-base: #1A2438;
-  --skeleton-shine: rgba(148, 163, 184, 0.10);
+  --skeleton-base: #2D2B29;
+  --skeleton-shine: rgba(214, 204, 188, 0.08);
 
   color-scheme: dark;
 }
 
-/* ====================== LIGHT THEME ====================== */
+/* ====================== LIGHT THEME ("paper") ====================== */
 [data-theme="light"] {
-  --bg-page:      #F4F6FA;
+  --bg-page:      #F7F5F0;
   --bg-surface:   #FFFFFF;
-  --bg-surface-2: #F1F5F9;
-  --bg-surface-3: #E5EAF2;
-  --bg-overlay:   rgba(15, 23, 42, 0.45);
+  --bg-surface-2: #F0EDE5;
+  --bg-surface-3: #E6E1D6;
+  --bg-overlay:   rgba(40, 36, 30, 0.40);
 
-  --text-primary:   #0F172A;
-  --text-secondary: #51607A;
-  --text-tertiary:  #8896AC;
+  --text-primary:   #2B2722;
+  --text-secondary: #6B6459;
+  --text-tertiary:  #978F82;
 
-  --border-color:  rgba(15, 23, 42, 0.08);
-  --border-strong: rgba(15, 23, 42, 0.14);
+  --border-color:  rgba(43, 39, 34, 0.09);
+  --border-strong: rgba(43, 39, 34, 0.16);
 
-  --bubble-human-bg: #EAF0FE;
-  --bubble-human-border: rgba(37, 99, 235, 0.12);
+  --bubble-human-bg: #EFEAE0;
+  --bubble-human-border: rgba(43, 39, 34, 0.08);
 
-  --scrollbar-thumb: rgba(15, 23, 42, 0.16);
-  --scrollbar-thumb-hover: rgba(15, 23, 42, 0.28);
+  --scrollbar-thumb: rgba(43, 39, 34, 0.14);
+  --scrollbar-thumb-hover: rgba(43, 39, 34, 0.26);
 
-  --code-bg: #0F172A;
-  --code-border: rgba(15, 23, 42, 0.1);
+  --code-bg: #FFFFFF;
+  --code-border: rgba(43, 39, 34, 0.10);
 
-  --skeleton-base: #E9EDF4;
-  --skeleton-shine: rgba(15, 23, 42, 0.06);
+  --skeleton-base: #EAE6DC;
+  --skeleton-shine: rgba(43, 39, 34, 0.05);
 
-  --accent-primary: #2563EB;
-  --accent-hover:   #1D4ED8;
-  --accent-light:   rgba(37, 99, 235, 0.10);
-  --accent-text:    #1D4ED8;
+  --accent-primary: #B85C36;
+  --accent-hover:   #A04E2C;
+  --accent-light:   rgba(184, 92, 54, 0.11);
+  --accent-text:    #A04E2C;
 
   color-scheme: light;
 }
 
 /* ====================== RESET ====================== */
-*, *::before, *::after { box-sizing: border-box; }
+*, *::before, *::after { box-sizing: border-box; min-width: 0; min-height: 0; }
 
-html, body {
-  height: 100%;
-}
+html, body { height: 100%; }
 
 body {
   margin: 0;
@@ -145,31 +145,23 @@ a { color: var(--accent-text); text-decoration: none; }
 button { font-family: inherit; }
 img, svg { display: block; max-width: 100%; }
 
-button, input, textarea {
+button, input, textarea, select {
   background: none;
   border: none;
   color: inherit;
   font: inherit;
 }
+input:focus, textarea:focus, select:focus { outline: none; }
 
-input:focus, textarea:focus { outline: none; }
-
-/* Visible keyboard focus everywhere interactive */
 :focus-visible {
   outline: 2px solid var(--accent-primary);
   outline-offset: 2px;
   border-radius: 4px;
 }
 
-::selection {
-  background: var(--accent-light);
-}
+::selection { background: var(--accent-light); }
 
-/* Scrollbars */
-* {
-  scrollbar-width: thin;
-  scrollbar-color: var(--scrollbar-thumb) transparent;
-}
+* { scrollbar-width: thin; scrollbar-color: var(--scrollbar-thumb) transparent; }
 *::-webkit-scrollbar { width: 9px; height: 9px; }
 *::-webkit-scrollbar-track { background: transparent; }
 *::-webkit-scrollbar-thumb {
@@ -179,22 +171,55 @@ input:focus, textarea:focus { outline: none; }
 }
 *::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-thumb-hover); }
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.001ms !important;
-    scroll-behavior: auto !important;
-  }
+@media (prefers-reduced-motion: reduce) { :root { --motion-scale: 0; } }
+[data-motion="reduced"] {
+  --motion-scale: 0 !important;
+}
+[data-motion="reduced"] *, [data-motion="reduced"] *::before, [data-motion="reduced"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
 }
 
 .sr-only {
-  position: absolute;
-  width: 1px; height: 1px;
-  padding: 0; margin: -1px;
-  overflow: hidden;
-  clip: rect(0,0,0,0);
-  white-space: nowrap;
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap;
 }
-
 .u-mono { font-family: var(--font-mono); }
+
+/* ====================== DENSITY (Settings → Compact mode) ====================== */
+[data-density="compact"] {
+  --composer-gap: 14px;
+}
+[data-density="compact"] .thread-inner { padding-top: 18px; gap: var(--composer-gap); }
+[data-density="compact"] .prose { font-size: 14px; }
+[data-density="compact"] .bubble-human { padding: 9px 13px; }
+[data-density="compact"] .xblock-head { padding: 8px 11px; }
+[data-density="compact"] .conv-item { padding: 7px 9px; }
+
+/* ====================== FONT SIZE (Settings) ====================== */
+[data-font-size="small"] { --chat-font-scale: 0.92; }
+[data-font-size="large"] { --chat-font-scale: 1.12; }
+
+/* ====================== PRINT — always render as light/paper, regardless
+   of the active on-screen theme. !important + repeated for specificity. */
+@media print {
+  :root, [data-theme="dark"], [data-theme="light"] {
+    --bg-page: #FFFFFF !important;
+    --bg-surface: #FFFFFF !important;
+    --bg-surface-2: #F7F5F0 !important;
+    --bg-surface-3: #EFEAE0 !important;
+    --text-primary: #201C18 !important;
+    --text-secondary: #4F4A43 !important;
+    --text-tertiary: #7A736A !important;
+    --border-color: #DDD6C8 !important;
+    --border-strong: #C9C0AE !important;
+    --bubble-human-bg: #F2EEE4 !important;
+    --bubble-human-border: #DDD6C8 !important;
+    --code-bg: #F7F5F0 !important;
+    --code-border: #DDD6C8 !important;
+    --accent-primary: #B85C36 !important;
+    --accent-text: #A04E2C !important;
+  }
+}

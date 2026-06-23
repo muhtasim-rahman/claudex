@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Claudex — Claude Conversation Viewer</title>
 <meta name="description" content="Drop a Claude.ai data export and replay every conversation in a clean, searchable, Claude-like chat interface — entirely in your browser.">
-<meta name="theme-color" content="#020617">
+<meta name="theme-color" content="#1C1B1A">
 
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <link rel="alternate icon" href="assets/favicon-32.png">
@@ -25,7 +25,7 @@
 <link rel="stylesheet" href="css/modals.css">
 <link rel="stylesheet" href="css/dashboard.css">
 </head>
-<body data-theme="dark">
+<body data-theme="dark" data-density="comfortable" data-code-wrap="scroll" data-timestamps="hover" data-sidebar-snippets="show" data-font-size="medium">
 
 <input type="file" id="fileInput" accept=".json,.zip,application/json,application/zip" multiple class="sr-only" aria-hidden="true">
 
@@ -44,6 +44,21 @@
 
     <div class="topbar-divider"></div>
 
+    <div class="menu-anchor">
+      <button class="workspace-pill" id="workspacePill" aria-haspopup="true">
+        <i class="fa-solid fa-layer-group"></i>
+        <span class="ws-name" id="workspacePillName">My conversations</span>
+        <i class="fa-solid fa-chevron-down"></i>
+      </button>
+      <div class="ws-panel" id="workspacePanel">
+        <div class="ws-panel-head">Workspaces</div>
+        <div class="ws-list" id="workspaceList"></div>
+        <div class="ws-panel-foot">
+          <button class="btn btn-ghost btn-sm" id="newWorkspaceBtn"><i class="fa-solid fa-plus"></i><span>New workspace</span></button>
+        </div>
+      </div>
+    </div>
+
     <div class="topbar-spacer">
       <div class="topbar-search">
         <i class="fa-solid fa-magnifying-glass"></i>
@@ -59,6 +74,9 @@
       <button class="icon-btn theme-toggle" id="themeToggle" aria-label="Toggle theme" title="Toggle theme">
         <i class="fa-solid fa-sun"></i>
         <i class="fa-solid fa-moon"></i>
+      </button>
+      <button class="icon-btn" id="settingsBtn" aria-label="Settings" title="Settings">
+        <i class="fa-solid fa-sliders"></i>
       </button>
       <button class="icon-btn" id="shortcutsBtn" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">
         <i class="fa-solid fa-keyboard"></i>
@@ -92,13 +110,34 @@
       </div>
     </div>
 
+    <div class="dash-filter-banner" id="dashFilterBanner" style="display:none;">
+      <span id="dashFilterLabel"></span>
+      <i class="fa-solid fa-xmark" id="dashFilterClear"></i>
+    </div>
+
     <nav class="conv-list" id="convList" aria-label="Conversations"></nav>
 
     <div class="sidebar-foot">
-      <span class="storage-note"><i class="fa-solid fa-lock"></i>Stays on this device. Nothing is uploaded.</span>
-      <button class="icon-btn" id="clearDataBtn" title="Clear all loaded data" aria-label="Clear all data">
-        <i class="fa-solid fa-trash-can"></i>
-      </button>
+      <div class="credit-card" id="creditCard" title="mdturzo.web.app">
+        <div class="credit-avatar" id="creditAvatar">MR</div>
+        <div class="credit-text">
+          <div class="credit-name">Muhtasim Rahman</div>
+          <div class="credit-tagline">Creator of Claudex</div>
+        </div>
+        <div class="credit-socials">
+          <a href="https://github.com/muhtasim-rahman" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub"><i class="fa-brands fa-github"></i></a>
+          <a href="https://linkedin.com/in/mdturzo999" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn"><i class="fa-brands fa-linkedin"></i></a>
+          <a href="https://facebook.com/mdturzo999" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook"><i class="fa-brands fa-facebook"></i></a>
+          <a href="https://youtube.com/@mdturzo999" target="_blank" rel="noopener noreferrer" aria-label="YouTube" title="YouTube"><i class="fa-brands fa-youtube"></i></a>
+          <a href="https://x.com/mdturzo999" target="_blank" rel="noopener noreferrer" aria-label="X (Twitter)" title="X"><i class="fa-brands fa-x-twitter"></i></a>
+        </div>
+      </div>
+      <div class="sidebar-foot-row">
+        <span class="storage-note"><i class="fa-solid fa-lock"></i>Stays on this device. Nothing is uploaded.</span>
+        <button class="icon-btn" id="clearDataBtn" title="Clear this workspace's data" aria-label="Clear workspace data">
+          <i class="fa-solid fa-trash-can"></i>
+        </button>
+      </div>
     </div>
   </aside>
 
@@ -109,11 +148,7 @@
 
     <!-- Empty state (no data loaded at all) -->
     <section class="empty-state" id="emptyState">
-      <div class="hero-illustration">
-        <div class="hero-bubble hb-1"><div class="ghost-line"></div><div class="ghost-line"></div></div>
-        <div class="hero-bubble hb-2"><div class="ghost-line"></div><div class="ghost-line"></div></div>
-        <div class="hero-bubble hb-3 is-floating"><i class="fa-solid fa-arrow-up"></i></div>
-      </div>
+      <img src="assets/favicon.svg" class="hero-mark" alt="">
       <h2>Drop in your Claude export</h2>
       <p>Drag a <code class="u-mono">conversations.json</code> file (or the full export <code class="u-mono">.zip</code>) anywhere on this page. Everything renders instantly, right here in your browser.</p>
       <div class="empty-actions">
@@ -128,7 +163,7 @@
     </section>
 
     <!-- Conversation view -->
-    <div class="conv-view" id="convView" style="display:none; flex-direction:column; height:100%;">
+    <div class="conv-view" id="convView" style="display:none; flex-direction:column; height:100%; min-height:0;">
       <div class="conv-header">
         <div class="conv-header-text">
           <h1 id="convTitle">Untitled</h1>
@@ -145,6 +180,7 @@
             <div class="menu-pop" id="convMenuPop">
               <button id="menuExportMd"><i class="fa-solid fa-file-lines"></i>Export as Markdown</button>
               <button id="menuExportTxt"><i class="fa-solid fa-file-alt"></i>Export as plain text</button>
+              <button id="menuExportHtml"><i class="fa-solid fa-file-code"></i>Export as styled HTML</button>
               <button id="menuPrint"><i class="fa-solid fa-print"></i>Print conversation</button>
               <div class="menu-divider"></div>
               <button id="menuCopyJson"><i class="fa-solid fa-code"></i>Copy raw JSON</button>
@@ -214,17 +250,18 @@
       <div class="shortcut-row"><span class="label">Next / previous chat</span><div class="keys"><kbd>↓</kbd><kbd>↑</kbd></div></div>
       <div class="shortcut-row"><span class="label">Toggle theme</span><div class="keys"><kbd>T</kbd></div></div>
       <div class="shortcut-row"><span class="label">Toggle dashboard</span><div class="keys"><kbd>D</kbd></div></div>
+      <div class="shortcut-row"><span class="label">Open settings</span><div class="keys"><kbd>,</kbd></div></div>
       <div class="shortcut-row"><span class="label">Close / deselect</span><div class="keys"><kbd>Esc</kbd></div></div>
       <div class="shortcut-row"><span class="label">Show this dialog</span><div class="keys"><kbd>?</kbd></div></div>
     </div>
   </div>
 </div>
 
-<!-- Export modal -->
+<!-- Export-all modal -->
 <div class="modal-backdrop" id="exportModal">
   <div class="modal" role="dialog" aria-modal="true" aria-label="Export options">
     <div class="modal-head">
-      <h3><i class="fa-solid fa-download"></i>Export everything</h3>
+      <h3><i class="fa-solid fa-download"></i>Export this workspace</h3>
       <button class="icon-btn" data-close-modal><i class="fa-solid fa-xmark"></i></button>
     </div>
     <div class="modal-body">
@@ -235,10 +272,17 @@
           <div class="ex-sub">One .md file, ready for notes apps or GitHub</div>
         </div>
       </div>
+      <div class="export-option" id="exportAllHtml">
+        <div class="ex-icon"><i class="fa-solid fa-file-code"></i></div>
+        <div class="ex-text">
+          <div class="ex-title">Insights — styled HTML</div>
+          <div class="ex-sub">A standalone snapshot of this workspace's dashboard</div>
+        </div>
+      </div>
       <div class="export-option" id="exportAllJson">
         <div class="ex-icon"><i class="fa-solid fa-code"></i></div>
         <div class="ex-text">
-          <div class="ex-title">Loaded dataset — JSON</div>
+          <div class="ex-title">Raw dataset — JSON</div>
           <div class="ex-sub">The merged, de-duplicated conversations array</div>
         </div>
       </div>
@@ -256,7 +300,7 @@
     <div class="modal-body"><p class="confirm-text" id="confirmText"></p></div>
     <div class="modal-foot">
       <button class="btn btn-ghost" data-close-modal>Cancel</button>
-      <button class="btn btn-primary" id="confirmActionBtn" style="background:var(--hue-error)">Confirm</button>
+      <button class="btn btn-danger" id="confirmActionBtn">Confirm</button>
     </div>
   </div>
 </div>
@@ -269,12 +313,159 @@
       <button class="icon-btn" data-close-modal><i class="fa-solid fa-xmark"></i></button>
     </div>
     <div class="modal-body">
-      <div class="kv-table" style="font-size:13.5px; line-height:1.7; gap:12px;">
+      <div class="kv-table" style="font-size:13px; line-height:1.7; gap:12px;">
         <div>1. On <strong>claude.ai</strong>, go to <strong>Settings → Data &amp; Privacy → Export data</strong>.</div>
         <div>2. Confirm the request — Anthropic emails you a download link (usually within minutes).</div>
         <div>3. Download the <code class="u-mono">.zip</code> from that email.</div>
         <div>4. Drop that <code class="u-mono">.zip</code> straight onto Claudex — or unzip it first and drop just <code class="u-mono">conversations.json</code>. Either works.</div>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- Attachment preview modal -->
+<div class="modal-backdrop" id="attachModal">
+  <div class="modal modal-wide" role="dialog" aria-modal="true" aria-label="Attachment preview">
+    <div class="modal-head">
+      <div class="attach-modal-meta">
+        <div class="file-icon" id="attachModalIcon"><i class="fa-solid fa-file-lines"></i></div>
+        <div class="file-meta">
+          <div class="file-name" id="attachModalName">file.txt</div>
+          <div class="file-sub" id="attachModalSub"></div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
+        <button class="copy-btn" id="attachModalCopy" style="font-size:12px;"><i class="fa-regular fa-copy"></i><span>Copy</span></button>
+        <button class="icon-btn" data-close-modal><i class="fa-solid fa-xmark"></i></button>
+      </div>
+    </div>
+    <div class="modal-body attach-modal-body" id="attachModalBody" style="padding:0;"></div>
+  </div>
+</div>
+
+<!-- New workspace name modal -->
+<div class="modal-backdrop" id="wsNameModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="Name this workspace">
+    <div class="modal-head">
+      <h3><i class="fa-solid fa-layer-group"></i><span id="wsNameModalTitle">New workspace</span></h3>
+      <button class="icon-btn" data-close-modal><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <input type="text" id="wsNameInput" class="ws-rename-input" placeholder="e.g. Personal account, Work projects…" style="padding:9px 11px; font-size:13px;">
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" data-close-modal>Cancel</button>
+      <button class="btn btn-primary" id="wsNameSaveBtn">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Settings modal -->
+<div class="modal-backdrop" id="settingsModal">
+  <div class="modal modal-wide" role="dialog" aria-modal="true" aria-label="Settings">
+    <div class="modal-head">
+      <h3><i class="fa-solid fa-sliders"></i>Settings</h3>
+      <button class="icon-btn" data-close-modal><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+
+      <div class="settings-group">
+        <div class="settings-group-title">Appearance</div>
+        <div class="settings-row">
+          <div class="s-text"><div class="s-label">Theme</div></div>
+          <div class="s-control segmented" id="setTheme" data-setting="theme">
+            <button data-value="light">Light</button>
+            <button data-value="dark">Dark</button>
+            <button data-value="system">System</button>
+          </div>
+        </div>
+        <div class="settings-row">
+          <div class="s-text"><div class="s-label">Density</div><div class="s-desc">Comfortable spacing, or compact for more on screen</div></div>
+          <div class="s-control segmented" id="setDensity" data-setting="density">
+            <button data-value="comfortable">Comfortable</button>
+            <button data-value="compact">Compact</button>
+          </div>
+        </div>
+        <div class="settings-row">
+          <div class="s-text"><div class="s-label">Chat text size</div></div>
+          <div class="s-control segmented" id="setFontSize" data-setting="fontSize">
+            <button data-value="small">Small</button>
+            <button data-value="medium">Medium</button>
+            <button data-value="large">Large</button>
+          </div>
+        </div>
+        <div class="settings-row">
+          <div class="s-text"><div class="s-label">Reduce motion</div><div class="s-desc">Turns off animations and transitions</div></div>
+          <label class="switch s-control"><input type="checkbox" id="setReduceMotion"><span class="track"></span><span class="thumb"></span></label>
+        </div>
+      </div>
+
+      <div class="settings-group">
+        <div class="settings-group-title">Reading</div>
+        <div class="settings-row">
+          <div class="s-text"><div class="s-label">Tool-call cards default to</div></div>
+          <div class="s-control segmented" id="setToolDefault" data-setting="toolDefaultOpen">
+            <button data-value="collapsed">Collapsed</button>
+            <button data-value="expanded">Expanded</button>
+          </div>
+        </div>
+        <div class="settings-row">
+          <div class="s-text"><div class="s-label">Thinking blocks default to</div></div>
+          <div class="s-control segmented" id="setThinkDefault" data-setting="thinkDefaultOpen">
+            <button data-value="collapsed">Collapsed</button>
+            <button data-value="expanded">Expanded</button>
+          </div>
+        </div>
+        <div class="settings-row">
+          <div class="s-text"><div class="s-label">Long code lines</div></div>
+          <div class="s-control segmented" id="setCodeWrap" data-setting="codeWrap">
+            <button data-value="scroll">Scroll</button>
+            <button data-value="wrap">Wrap</button>
+          </div>
+        </div>
+        <div class="settings-row">
+          <div class="s-text"><div class="s-label">Message timestamps</div></div>
+          <div class="s-control segmented" id="setTimestamps" data-setting="timestamps">
+            <button data-value="hover">On hover</button>
+            <button data-value="always">Always</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-group">
+        <div class="settings-group-title">Sidebar &amp; launch</div>
+        <div class="settings-row">
+          <div class="s-text"><div class="s-label">Show message snippets</div><div class="s-desc">A preview line under each conversation title</div></div>
+          <label class="switch s-control"><input type="checkbox" id="setSnippets"><span class="track"></span><span class="thumb"></span></label>
+        </div>
+        <div class="settings-row">
+          <div class="s-text"><div class="s-label">Sidebar dates</div></div>
+          <div class="s-control segmented" id="setDateFormat" data-setting="dateFormat">
+            <button data-value="relative">Relative</button>
+            <button data-value="absolute">Absolute</button>
+          </div>
+        </div>
+        <div class="settings-row">
+          <div class="s-text"><div class="s-label">On launch, open</div></div>
+          <div class="s-control segmented" id="setAutoOpen" data-setting="autoOpenLast">
+            <button data-value="last">Last chat</button>
+            <button data-value="none">Chat list</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-danger-zone">
+        <div class="settings-group-title" style="color:var(--hue-error)">Danger zone</div>
+        <div class="settings-row">
+          <div class="s-text"><div class="s-label">Clear this workspace</div><div class="s-desc">Removes every conversation in the current workspace from this browser</div></div>
+          <button class="btn btn-danger btn-sm s-control" id="setClearWorkspace">Clear</button>
+        </div>
+        <div class="settings-row">
+          <div class="s-text"><div class="s-label">Delete all workspaces</div><div class="s-desc">Wipes everything Claudex has stored on this device</div></div>
+          <button class="btn btn-danger btn-sm s-control" id="setClearEverything">Delete all</button>
+        </div>
+      </div>
+
     </div>
   </div>
 </div>
